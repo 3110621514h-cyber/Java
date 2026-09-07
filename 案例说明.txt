@@ -1,0 +1,32 @@
+==========================================
+案例说明（本文件说明）
+==========================================
+本工程是《第01章第1节 Mybatis的组件》的独立入门示例，演示 MyBatis 最核心的组件与用法：
+
+一、核心组件
+- SqlSessionFactoryBuilder：构建器，读取 mybatis-config.xml 构建 SqlSessionFactory
+- SqlSessionFactory：数据库连接工厂（全局单例）
+- SqlSession：数据库连接 session，类似 JDBC 的 Connection
+- Executor / MappedStatement / StatementHandler / ParameterHandler /
+  ResultSetHandler / TypeHandler：执行 SQL 的内部组件链
+
+二、文件清单
+- pom.xml                 Maven 依赖（mybatis / mysql 驱动 / junit / lombok）
+- sql/mybatis_db.sql      建库建表脚本 + 10 条测试数据
+- src/main/java/com/example/entity/User.java        实体类
+- src/main/java/com/example/mapper/UserMapper.java  Mapper 接口
+- src/main/resources/db.properties                  数据库连接配置
+- src/main/resources/mybatis-config.xml             MyBatis 全局配置
+- src/main/resources/mapper/UserMapper.xml          SQL 映射
+- src/test/java/com/example/MybatisTest.java        测试类（6 个测试方法）
+
+三、运行方法
+1. 先在 MySQL 执行 sql/mybatis_db.sql
+2. 确认 db.properties 的用户名/密码
+3. IDEA 中右键 MybatisTest 选择 Run，或逐个运行测试方法
+
+四、注意事项
+- 增删改后必须 sqlSession.commit()，否则数据不落库（JDBC 事务默认不自动提交）
+- 实体字段 created_at/updated_at 通过 mapUnderscoreToCamelCase=true 自动映射为
+  createTime/updateTime
+- 新增用户通过 useGeneratedKeys="true" keyProperty="id" 回填自增主键

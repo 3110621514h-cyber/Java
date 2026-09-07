@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- namespace：对应 Mapper 接口的全限定名，必须一致 -->
+<mapper namespace="com.example.mapper.UserMapper">
+
+    <!--
+      resultMap 显式结果映射：
+      表列 created_at / updated_at 手动映射到实体字段 createTime / updateTime
+      （mapUnderscoreToCamelCase 只处理 createTime <-> create_time，
+        与 created_at 拼写不一致，故需显式映射）
+    -->
+    <resultMap id="userResultMap" type="com.example.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password" property="password"/>
+        <result column="email" property="email"/>
+        <result column="created_at" property="createTime"/>
+        <result column="updated_at" property="updateTime"/>
+    </resultMap>
+
+    <!-- 查询所有用户 -->
+    <select id="findAll" resultMap="userResultMap">
+        SELECT * FROM user
+    </select>
+
+    <!-- 根据 ID 查询用户 -->
+    <select id="findById" parameterType="int" resultMap="userResultMap">
+        SELECT * FROM user WHERE id = #{id}
+    </select>
+
+    <!-- 添加用户（useGeneratedKeys 回填自增主键） -->
+    <insert id="addUser" parameterType="com.example.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user(username, password, email)
+        VALUES(#{username}, #{password}, #{email})
+    </insert>
+
+    <!-- 更新用户 -->
+    <update id="updateUser" parameterType="com.example.entity.User">
+        UPDATE user
+        SET username = #{username},
+            password = #{password},
+            email = #{email}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteUser" parameterType="int">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+
+</mapper>
