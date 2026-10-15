@@ -7,8 +7,9 @@
 CREATE DATABASE IF NOT EXISTS `mybatis_db` DEFAULT CHARACTER SET utf8mb4;
 USE `mybatis_db`;
 
--- 用户表
-CREATE TABLE IF NOT EXISTS `user` (
+-- 用户表（先删旧表，保证脚本可重复执行、每次重置为干净数据）
+DROP TABLE IF EXISTS `user`;
+CREATE TABLE `user` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `username` varchar(255) NOT NULL,
   `password` varchar(255) NOT NULL,
