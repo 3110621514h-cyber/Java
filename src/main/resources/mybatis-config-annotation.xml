@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE configuration
+        PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+
+<configuration>
+
+    <!-- 引入外部properties文件（与 XML 方式共用同一份数据库配置） -->
+    <properties resource="db.properties"/>
+
+    <!-- 全局设置 -->
+    <settings>
+        <!-- 开启日志：使用 Log4j -->
+        <setting name="logImpl" value="LOG4J"/>
+        <!-- 开启驼峰命名自动映射：created_at -> createTime -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+    </settings>
+
+    <!-- 环境配置 -->
+    <environments default="development">
+        <environment id="development">
+            <!-- 事务管理器 -->
+            <transactionManager type="JDBC"/>
+            <!-- 数据源（POOLED：使用连接池） -->
+            <dataSource type="POOLED">
+                <property name="driver" value="${jdbc.driver}"/>
+                <property name="url" value="${jdbc.url}"/>
+                <property name="username" value="${jdbc.username}"/>
+                <property name="password" value="${jdbc.password}"/>
+            </dataSource>
+        </environment>
+    </environments>
+
+    <!-- 注册 Mapper（注解方式） -->
+    <mappers>
+        <!-- XML 的 ResultMap（userResultMap）与动态 SQL 语句：
+             注解方法 findLikeByXmlMap / findUsersAnnoDynamic 通过 @ResultMap 引用它，必须先加载 -->
+        <mapper resource="mapper/UserMapper.xml"/>
+
+        <!-- 方式1：单独注册注解 sql操作的接口类 -->
+        <mapper class="com.example.mapper.UserMapperAnnotation"/>
+
+        <!-- 方式2：批量注册（推荐） -->
+        <!-- <package name="com.example.mapper"/> -->
+    </mappers>
+
+</configuration>
