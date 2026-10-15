@@ -1,7 +1,4 @@
-# README.md（适配你的MyBatis实验项目，直接上传GitHub）
-
-```
-# MyBatis 基础实验项目
+MyBatis 基础实验项目
 本项目为MyBatis课程实验，包含**XML映射方式、注解方式、多表关联查询拓展**，使用Maven构建，JUnit完成单元测试。
 
 ## 📖 实验简介
@@ -29,8 +26,8 @@ mybatis-lab
 │   │   │       ├── UserMapperAnnotation.java # 注解方式Mapper接口
 │   │   │       └── BusinessMapper.java      # 业务Mapper，用于多表连接查询拓展
 │   │   └── resources
-│   │       ├── shturl.cc/Vs8yQ2            # Log4j日志配置，打印SQL
-│   │       ├── log4j-shturl.cc/Vs8yQ2
+│   │       ├── shturl.cc/xvgNn2              # Log4j日志配置，打印SQL
+│   │       ├── log4j-shturl.cc/xvgNn2
 │   │       ├── mybatis-config.xml           # MyBatis全局配置（XML版Mapper）
 │   │       ├── mybatis-config-annotation.xml# MyBatis全局配置（注解版Mapper）
 │   │       └── mapper
@@ -52,17 +49,22 @@ mybatis-lab
 - JUnit 4
 - Log4j
 
+## 🚀 运行步骤
+1. 克隆项目
+```bash
+git clone [https://github.com/](https://github.com/)你的用户名/mybatis-lab.git
+cd mybatis-lab
+```
 
-
-执行 `sql/customer_supplier_product.sql`，在MySQL中创建数据表，导入测试数据
-修改`mybatis-config.xml`数据库连接账号、密码
-Maven加载依赖
+2. 执行 `sql/customer_supplier_product.sql`，在MySQL中创建数据表，导入测试数据
+3. 修改`mybatis-config.xml`数据库连接账号、密码
+4. Maven加载依赖
 
 ```
 mvn clean install
 ```
 
-运行JUnit测试类，验证CRUD、动态SQL、多表查询功能
+5. 运行JUnit测试类，验证CRUD、动态SQL、多表查询功能
 
 ## ✨ 实验内容
 
@@ -96,13 +98,10 @@ mvn clean install
 1. MyBatis配置文件标签顺序固定，顺序错误会直接报错
 2. XML映射文件`namespace`必须与Mapper接口全类名一致，id和接口方法名匹配
 3. 多参数传递需要`@Param`注解
-4. 驼峰命名开启，实现数据库下划线字段自动映射实体驼峰属性
-5. 注解开发与XML开发两种方式不可混用在同一个Mapper
+4. 开启驼峰命名，实现数据库下划线字段自动映射实体驼峰属性
+5. 注解开发与XML开发两种方式不要混用在同一个Mapper
 6. 多表关联查询使用`resultMap`和`<association>`实现嵌套实体映射
 
 ## 📄 License
 
 本项目仅用于课程实验学习。
-
-```
-
