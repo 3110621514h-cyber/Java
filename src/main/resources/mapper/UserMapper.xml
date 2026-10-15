@@ -6,32 +6,56 @@
 <!-- namespace：对应 Mapper 接口的全限定名，必须一致 -->
 <mapper namespace="com.example.mapper.UserMapper">
 
-    <!--
-      resultMap 显式结果映射：
-      表列 created_at / updated_at 手动映射到实体字段 createTime / updateTime
-      （mapUnderscoreToCamelCase 只处理 createTime <-> create_time，
-        与 created_at 拼写不一致，故需显式映射）
-    -->
-    <resultMap id="userResultMap" type="com.example.entity.User">
-        <id column="id" property="id"/>
-        <result column="username" property="username"/>
-        <result column="password" property="password"/>
-        <result column="email" property="email"/>
-        <result column="created_at" property="createTime"/>
-        <result column="updated_at" property="updateTime"/>
-    </resultMap>
+    <!-- ==================== 原有方法（保持兼容）==================== -->
 
-    <!-- 查询所有用户 -->
-    <select id="findAll" resultMap="userResultMap">
+    <!-- 查询所有用户（接口 UserMapper.findAll 绑定） -->
+    <select id="findAll" resultType="com.example.entity.User">
         SELECT * FROM user
     </select>
 
-    <!-- 根据 ID 查询用户 -->
-    <select id="findById" parameterType="int" resultMap="userResultMap">
+    <!-- 根据ID查询用户（接口 UserMapper.findById 绑定） -->
+    <select id="findById" parameterType="java.lang.Integer" resultType="com.example.entity.User">
         SELECT * FROM user WHERE id = #{id}
     </select>
 
-    <!-- 添加用户（useGeneratedKeys 回填自增主键） -->
+    <!-- 查询所有用户（XML 方式调用：namespace.id） -->
+    <select id="findAllByxml" resultType="com.example.entity.User">
+        SELECT * FROM user
+    </select>
+
+    <!-- 根据ID查询用户（XML 方式） -->
+    <select id="findByIdXML" parameterType="java.lang.Integer" resultType="com.example.entity.User">
+        SELECT * FROM user WHERE id = #{abc}
+    </select>
+
+    <!-- 根据多条件 -->
+    <select id="findByNameAndPass" parameterType="com.example.entity.User" resultType="com.example.entity.User">
+        SELECT * FROM user WHERE username = #{username} or password = #{password}
+    </select>
+
+    <!-- 按照姓名查询用户 -->
+    <select id="findByUsernameXML" parameterType="java.lang.String" resultType="com.example.entity.User">
+        SELECT * FROM user WHERE password = #{_parameter}
+    </select>
+
+    <!-- 按照Map集合查询用户 -->
+    <select id="findByMap" parameterType="Map" resultType="com.example.entity.User">
+        SELECT * FROM user WHERE password = #{abc} or username = #{username}
+    </select>
+
+    <!-- 查询聚合函数 -->
+    <select id="findCount" resultType="java.lang.Integer">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <!-- 添加用户（XML 方式） -->
+    <insert id="addUserxml" parameterType="com.example.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user(username, password, email)
+        VALUES(#{username}, #{password}, #{email})
+    </insert>
+
+    <!-- 添加用户（接口 UserMapper.addUser 绑定） -->
     <insert id="addUser" parameterType="com.example.entity.User"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO user(username, password, email)
@@ -48,8 +72,168 @@
     </update>
 
     <!-- 删除用户 -->
-    <delete id="deleteUser" parameterType="int">
-        DELETE FROM user WHERE id = #{id}
+    <delete id="deleteUser" parameterType="java.lang.Integer">
+        DELETE FROM user WHERE id = #{_parameter}
     </delete>
+
+    <!-- ==================== 别名方法（与 HTML 教学一致）==================== -->
+
+    <!-- 根据ID查询用户（别名：selectById） -->
+    <select id="selectById" parameterType="java.lang.Integer" resultType="com.example.entity.User">
+        SELECT * FROM user WHERE id = #{_parameter}
+    </select>
+
+    <!-- 添加用户（别名：insert） -->
+    <insert id="insert" parameterType="com.example.entity.User"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user(username, password, email)
+        VALUES(#{username}, #{password}, #{email})
+    </insert>
+
+    <!-- 更新用户（别名：update） -->
+    <update id="update" parameterType="com.example.entity.User">
+        UPDATE user
+        SET username = #{username},
+            password = #{password},
+            email = #{email}
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户（别名：deleteById） -->
+    <delete id="deleteById" parameterType="java.lang.Integer">
+        DELETE FROM user WHERE id = #{_parameter}
+    </delete>
+
+    <!-- 查询所有用户（别名：selectAll） -->
+    <select id="selectAll" resultType="com.example.entity.User">
+        SELECT * FROM user
+    </select>
+
+    <!-- ==================== 动态 SQL（ResultMap + 动态标签）==================== -->
+
+    <!--
+        ResultMap：手动定义「查询结果列 → Java 属性」的映射
+        id 可被 select 的 resultMap 属性引用，也可被注解 @ResultMap 引用
+        ⚠️ 列名按本项目建表脚本 sql/mybatis_db.sql：created_at / updated_at
+    -->
+    <resultMap id="userResultMap" type="com.example.entity.User">
+        <id     property="id"       column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="email"    column="email"/>
+        <result property="createTime" column="created_at"/>
+        <result property="updateTime" column="updated_at"/>
+    </resultMap>
+
+    <!-- 1. <if> + <where> 条件组合查询
+         <where> 的作用：
+           · 没有任何条件 → 自动去掉 WHERE 关键字（不会语法错误）
+           · 第一个条件带了 AND → 自动去掉首个 AND
+         场景：多条件任意组合，有哪个查哪个 -->
+    <select id="findUsersByCondition" parameterType="com.example.entity.User" resultMap="userResultMap">
+        SELECT * FROM user
+        <where>
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email = #{email}
+            </if>
+            <if test="id != null">
+                AND id = #{id}
+            </if>
+        </where>
+    </select>
+
+    <!-- 2. <set> 选择性更新：自动加上 SET 关键字、自动去掉末尾多余的逗号
+         场景：只更新非空字段，避免把 null 写回数据库 -->
+    <update id="updateUserSelective" parameterType="com.example.entity.User">
+        UPDATE user
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="password != null">password = #{password},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="updateTime != null">updated_at = #{updateTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 3. <choose>/<when>/<otherwise> 互斥分支（相当于 if - else if - else）
+         只命中第一个满足条件的 when，后续全部跳过；<otherwise> 兜底 -->
+    <select id="findUserPriority" parameterType="com.example.entity.User" resultMap="userResultMap">
+        SELECT * FROM user
+        <where>
+            <choose>
+                <when test="id != null">
+                    id = #{id}
+                </when>
+                <when test="username != null and username != ''">
+                    username LIKE CONCAT('%', #{username}, '%')
+                </when>
+                <when test="email != null and email != ''">
+                    email = #{email}
+                </when>
+                <otherwise>
+                    1 = 1
+                </otherwise>
+            </choose>
+        </where>
+    </select>
+
+    <!-- 4. <foreach> 批量查询（IN 条件）
+         collection="ids" 对应接口参数 @Param("ids")，拼接结果：WHERE id IN (1, 2, 3) -->
+    <select id="findByIds" resultMap="userResultMap">
+        SELECT * FROM user
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- 5. <foreach> 批量插入
+         collection="list" 对应 List<User> 参数（未加 @Param 时默认名就是 list）
+         拼接结果：VALUES (?, ?, ...), (?, ?, ...), ... -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO user(username, password, email, created_at, updated_at)
+        VALUES
+        <foreach collection="list" item="u" separator=",">
+            (#{u.username}, #{u.password}, #{u.email}, #{u.createTime}, #{u.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 6. <trim> 自定义字符串裁剪
+         prefix="WHERE"        前缀（存在时才加上）
+         prefixOverrides="AND |OR "   去掉开头的 AND 或 OR
+         <where> / <set> 本质上就是 <trim> 的特殊写法 -->
+    <select id="findUsersByTrim" parameterType="com.example.entity.User" resultMap="userResultMap">
+        SELECT * FROM user
+        <trim prefix="WHERE" prefixOverrides="AND |OR ">
+            <if test="username != null and username != ''">
+                AND username LIKE CONCAT('%', #{username}, '%')
+            </if>
+            <if test="email != null and email != ''">
+                AND email = #{email}
+            </if>
+        </trim>
+    </select>
+
+    <!-- 7. <sql> + <include> 复用 SQL 片段（片段中可以包含动态标签） -->
+    <sql id="userColumns">
+        id, username, password, email, created_at, updated_at
+    </sql>
+    <sql id="commonWhereCondition">
+        <if test="username != null and username != ''">
+            AND username LIKE CONCAT('%', #{username}, '%')
+        </if>
+        <if test="email != null and email != ''">
+            AND email = #{email}
+        </if>
+    </sql>
+    <select id="findUsersWithInclude" parameterType="com.example.entity.User" resultMap="userResultMap">
+        SELECT <include refid="userColumns"/> FROM user
+        <where>
+            <include refid="commonWhereCondition"/>
+        </where>
+    </select>
 
 </mapper>

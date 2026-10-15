@@ -11,8 +11,8 @@
     <settings>
         <!-- 开启驼峰命名自动映射：created_at -> createTime -->
         <setting name="mapUnderscoreToCamelCase" value="true"/>
-        <!-- 控制台打印 SQL 日志（无需 log4j 依赖） -->
-        <setting name="logImpl" value="STDOUT_LOGGING"/>
+        <!-- Log4j 打印 SQL 日志（配合 resources/log4j.properties） -->
+        <setting name="logImpl" value="LOG4J"/>
     </settings>
 
     <!-- 环境配置 -->
@@ -33,5 +33,6 @@
     <!-- 注册 Mapper -->
     <mappers>
         <mapper resource="mapper/UserMapper.xml"/>
+        <mapper resource="mapper/BusinessMapper.xml"/>
     </mappers>
 </configuration>
