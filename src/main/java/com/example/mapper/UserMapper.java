@@ -1,7 +1,7 @@
 package com.example.mapper;
 
 import com.example.entity.User;
-import org.apache.ibatis.annotations.ResultMap;
+import org.apache.ibatis.annotations.Param;
 import org.apache.ibatis.annotations.Select;
 
 import java.util.List;
@@ -29,6 +29,28 @@ public interface UserMapper {
 
     /** 根据用户名模糊查询（@Select 注解方式，无需 XML） */
     @Select("SELECT * FROM user WHERE username LIKE CONCAT('%', #{username}, '%')")
-    @ResultMap("com.example.mapper.UserMapper.userResultMap")
     List<User> findByUsernameLike(String username);
+
+    // ==================== 动态 SQL（XML 方式，语句在 resources/mapper/UserMapper.xml）====================
+
+    /** 1. <if> + <where> 多条件任意组合查询 */
+    List<User> findUsersByCondition(User user);
+
+    /** 2. <set> 选择性更新（只更新非空字段，自动去末尾逗号） */
+    int updateUserSelective(User user);
+
+    /** 3. <choose>/<when>/<otherwise> 互斥分支（id 优先 → username → email → 兜底 1=1） */
+    List<User> findUserPriority(User user);
+
+    /** 4. <foreach> 批量查询：WHERE id IN (...) */
+    List<User> findByIds(@Param("ids") List<Integer> ids);
+
+    /** 5. <foreach> 批量插入 */
+    int batchInsert(List<User> users);
+
+    /** 6. <trim> 自定义裁剪（<where>/<set> 的底层实现） */
+    List<User> findUsersByTrim(User user);
+
+    /** 7. <sql> + <include> 复用 SQL 片段 */
+    List<User> findUsersWithInclude(User user);
 }
