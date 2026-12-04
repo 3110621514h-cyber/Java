@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="edu.lab.cms.mapper.ArticleMapper">
+  <sql id="activeCategory">
+    WITH RECURSIVE active_category(id) AS (
+      SELECT id FROM cms_category WHERE parent_id IS NULL AND enabled=1
+      UNION ALL
+      SELECT c.id FROM cms_category c JOIN active_category ac ON ac.id=c.parent_id WHERE c.enabled=1
+    )
+  </sql>
+  <sql id="articleColumns">
+    a.id,a.category_id AS categoryId,c.name AS categoryName,a.author_id AS authorId,u.username AS author,
+    a.reviewer_id AS reviewerId,a.title,a.status,a.version,CAST(a.updated_at AS CHAR) AS updatedAt,
+    CAST(a.published_at AS CHAR) AS publishedAt
+  </sql>
+  <sql id="tables">
+    FROM cms_article a JOIN cms_category c ON c.id=a.category_id JOIN cms_user u ON u.id=a.author_id
+  </sql>
+  <sql id="criteria">
+    WHERE a.deleted=0
+    <choose>
+      <when test="scope == 'public'">
+        AND a.status='PUBLISHED' AND a.category_id IN (SELECT id FROM active_category)
+      </when>
+      <when test="scope == 'mine'">AND a.author_id=#{actor}</when>
+      <when test="scope == 'review'">AND a.status='PENDING' AND a.author_id&lt;&gt;#{actor}</when>
+      <when test="scope == 'publish'">AND a.status IN ('APPROVED','PUBLISHED')</when>
+      <otherwise>AND 1=0</otherwise>
+    </choose>
+    <if test="query.status != null">AND a.status=#{query.status}</if>
+    <if test="query.categoryId != null">AND a.category_id=#{query.categoryId}</if>
+    <if test="query.q != null and query.q.trim() != ''">
+      AND a.title LIKE CONCAT('%',REPLACE(REPLACE(REPLACE(#{query.q},'!','!!'),'%','!%'),'_','!_'),'%') ESCAPE '!'
+    </if>
+    <if test="query.author != null and query.author.trim() != ''">
+      AND u.username LIKE CONCAT('%',REPLACE(REPLACE(REPLACE(#{query.author},'!','!!'),'%','!%'),'_','!_'),'%') ESCAPE '!'
+    </if>
+  </sql>
+  <select id="count" resultType="long">
+    <if test="scope == 'public'"><include refid="activeCategory"/></if>
+    SELECT COUNT(*) <include refid="tables"/> <include refid="criteria"/>
+  </select>
+  <select id="list" resultType="map">
+    <if test="scope == 'public'"><include refid="activeCategory"/></if>
+    SELECT <include refid="articleColumns"/> <include refid="tables"/> <include refid="criteria"/>
+    ORDER BY
+    <choose>
+      <when test="query.sort == 'title'">a.title ASC,a.id ASC</when>
+      <when test="query.sort == 'published'">a.published_at DESC,a.id DESC</when>
+      <otherwise>a.updated_at DESC,a.id DESC</otherwise>
+    </choose>
+  </select>
+  <select id="detail" resultType="map">
+    <if test="publishedOnly"><include refid="activeCategory"/></if>
+    SELECT <include refid="articleColumns"/>,a.body <include refid="tables"/>
+    WHERE a.id=#{id} AND a.deleted=0
+    <if test="publishedOnly">
+      AND a.status='PUBLISHED' AND a.category_id IN (SELECT id FROM active_category)
+    </if>
+  </select>
+</mapper>

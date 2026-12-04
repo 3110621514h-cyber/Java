@@ -1,0 +1,15 @@
+sample_rows
+20000
+scenario
+comparison_without_composite_index
+EXPLAIN
+-> Limit: 20 row(s)  (cost=3287 rows=20) (actual time=5.15..5.15 rows=20 loops=1)
+    -> Sort: cms_bench_article.updated_at DESC, cms_bench_article.id DESC, limit input to 20 row(s) per chunk  (cost=3287 rows=29978) (actual time=5.15..5.15 rows=20 loops=1)
+        -> Filter: ((cms_bench_article.`status` = 'PUBLISHED') and (cms_bench_article.deleted = 0) and (cms_bench_article.category_id = 3))  (cost=3287 rows=29978) (actual time=0.173..4.93 rows=444 loops=1)
+            -> Table scan on cms_bench_article  (cost=3287 rows=29978) (actual time=0.163..3.36 rows=20000 loops=1)
+
+scenario
+comparison_with_composite_index
+EXPLAIN
+-> Limit: 20 row(s)  (cost=50.3 rows=20) (actual time=0.0207..0.025 rows=20 loops=1)
+    -> Covering index lookup on cms_bench_article using ix_article_category_listing (category_id = 3, deleted = 0, status = 'PUBLISHED') (reverse)  (cost=50.3 rows=444) (actual time=0.0202..0.0239 rows=20 loops=1)

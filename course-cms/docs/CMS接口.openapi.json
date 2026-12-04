@@ -1,0 +1,1520 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "内容工作台 REST API",
+    "version": "1.0.0",
+    "description": "登录响应 data.csrfToken。需授权的写入请求需保留 JSESSIONID Cookie，并发送 X-CSRF-Token。成功业务码为 0，错误业务码与 HTTP 状态一致。"
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:18093/course-cms"
+    }
+  ],
+  "paths": {
+    "/api/status": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "数据库链路状态",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/demo/category-page": {
+      "get": {
+        "tags": [
+          "系统"
+        ],
+        "summary": "启用根分类分页示例",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/users": {
+      "post": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "注册默认读者",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "用户分页",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/session": {
+      "post": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "登录并返回会话令牌",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Credentials"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "查看当前用户和令牌",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "注销当前会话",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/roles": {
+      "get": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "可分配角色",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/users/{id}/roles": {
+      "put": {
+        "tags": [
+          "账号"
+        ],
+        "summary": "替换目标账号的角色",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Roles"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "公开分类树",
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "新建分类",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Category"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/manage/categories": {
+      "get": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "分类维护树",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/categories/{id}": {
+      "put": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "修改分类与排序或启停",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Category"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "分类"
+        ],
+        "summary": "删除空分类",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles": {
+      "get": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "按范围和条件分页",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "public",
+                "mine",
+                "review",
+                "publish"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "author",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "categoryId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "DRAFT",
+                "PENDING",
+                "APPROVED",
+                "REJECTED",
+                "PUBLISHED",
+                "OFFLINE"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "updated",
+                "published",
+                "title"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "创建草稿",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Article"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles/{id}": {
+      "get": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "读取可见详情",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "编辑自己的稿件",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Edit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "逻辑删除自己的非发布稿",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles/{id}/submit": {
+      "post": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "作者送审",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles/{id}/review": {
+      "post": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "通过或退回稿件",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Review"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles/publish-batch": {
+      "post": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "批量发布已通过的稿件",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Batch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/articles/{id}/offline": {
+      "post": {
+        "tags": [
+          "文章"
+        ],
+        "summary": "下架已发布内容",
+        "security": [
+          {
+            "Session": [],
+            "Csrf": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Version"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    },
+    "/api/logs": {
+      "get": {
+        "tags": [
+          "日志"
+        ],
+        "summary": "操作日志分页",
+        "security": [
+          {
+            "Session": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "actorId",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "until",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/R200"
+          },
+          "400": {
+            "$ref": "#/components/responses/R400"
+          },
+          "401": {
+            "$ref": "#/components/responses/R401"
+          },
+          "403": {
+            "$ref": "#/components/responses/R403"
+          },
+          "404": {
+            "$ref": "#/components/responses/R404"
+          },
+          "409": {
+            "$ref": "#/components/responses/R409"
+          },
+          "503": {
+            "$ref": "#/components/responses/R503"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "Session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      },
+      "Csrf": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-Token"
+      }
+    },
+    "responses": {
+      "R200": {
+        "description": "请求成功",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R400": {
+        "description": "输入无效",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R401": {
+        "description": "需要登录或凭据错误",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R403": {
+        "description": "权限或 CSRF 校验失败",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R404": {
+        "description": "资源不存在或不可见",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R409": {
+        "description": "状态、版本或数据冲突",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      },
+      "R503": {
+        "description": "数据库暂不可用",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Result"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Credentials": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_]{3,32}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 128,
+            "format": "password"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "Roles": {
+        "type": "object",
+        "properties": {
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "READER",
+                "EDITOR",
+                "REVIEWER",
+                "PUBLISHER",
+                "ADMIN"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "roles"
+        ]
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "parentId": {
+            "type": "integer",
+            "minimum": 1,
+            "nullable": true
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "slug": {
+            "type": "string",
+            "maxLength": 80
+          },
+          "sortOrder": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "enabled": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "name",
+          "slug",
+          "sortOrder",
+          "enabled"
+        ]
+      },
+      "Article": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 65535
+          }
+        },
+        "required": [
+          "title",
+          "categoryId",
+          "body"
+        ]
+      },
+      "Edit": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "maxLength": 180
+          },
+          "categoryId": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "body": {
+            "type": "string",
+            "maxLength": 65535
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "title",
+          "categoryId",
+          "body",
+          "version"
+        ]
+      },
+      "Version": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "version"
+        ]
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "approved": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "version",
+          "approved"
+        ]
+      },
+      "Batch": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "version": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "id",
+                "version"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 50
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "Result": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "data": {
+            "nullable": true,
+            "description": "结果对象、数组、编号或 null"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "data"
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "date": "2026-11-19 16:25:46 +08:00",
+  "total": 64,
+  "passed": 64,
+  "cases": [
+    {
+      "case": "健康检查",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "未登录访问用户管理",
+      "method": "GET",
+      "http": 401,
+      "passed": true
+    },
+    {
+      "case": "管理员登录",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "注册编辑候选账号",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "注册审核候选账号",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "注册发布候选账号",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "读者账号注册",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "用户名重复",
+      "method": "POST",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "错误口令",
+      "method": "POST",
+      "http": 401,
+      "passed": true
+    },
+    {
+      "case": "读者登录",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "注册默认读者角色",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "读者禁止分配角色",
+      "method": "PUT",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "case": "未知角色回滚",
+      "method": "PUT",
+      "http": 400,
+      "passed": true
+    },
+    {
+      "case": "未知角色未覆盖原角色",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "分配编辑角色",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "分配审核角色",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "分配发布角色",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "编辑登录",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "审核员登录",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "发布员登录",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "新增根分类",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "新增子分类",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "多级分类结构",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "禁止分类环",
+      "method": "PUT",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "禁止删除含子分类的父级",
+      "method": "DELETE",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "创建可删除分类",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "删除空分类",
+      "method": "DELETE",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "读者不能建稿",
+      "method": "POST",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "case": "缺少请求令牌禁止写入",
+      "method": "POST",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "case": "创建稿件 A",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "创建稿件 B",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "匿名无法读取草稿",
+      "method": "GET",
+      "http": 404,
+      "passed": true
+    },
+    {
+      "case": "编辑稿件和版本递增",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "陈旧版本拒绝",
+      "method": "PUT",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "稿件 A 送审",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "待审列表与作者过滤",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "普通编辑无审核权限",
+      "method": "POST",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "case": "审核员退回稿件",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "退回后重新编辑",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "稿件 A 重新送审",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "审核员通过稿件",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "发布批次有草稿时拒绝",
+      "method": "POST",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "批量回滚保留已通过状态",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "回滚批次具备独立日志",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "稿件 B 送审",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "审核稿件 B",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "两篇稿件同批次发布",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "已发布文章公开可读",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "公开列表联查与条件分页",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "公开列表超页为空",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "停用上级分类",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "祖先停用时隐藏后代文章",
+      "method": "GET",
+      "http": 404,
+      "passed": true
+    },
+    {
+      "case": "恢复上级分类和调整排序",
+      "method": "PUT",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "恢复分类后文章可见",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "发布员下架稿件 B",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "下架内容对读者不可见",
+      "method": "GET",
+      "http": 404,
+      "passed": true
+    },
+    {
+      "case": "逻辑删除下架稿件",
+      "method": "DELETE",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "逻辑删除后作者也查不到",
+      "method": "GET",
+      "http": 404,
+      "passed": true
+    },
+    {
+      "case": "存在文章引用的分类禁止删除",
+      "method": "DELETE",
+      "http": 409,
+      "passed": true
+    },
+    {
+      "case": "日期动作组合筛选日志",
+      "method": "GET",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "读者无权查看日志",
+      "method": "GET",
+      "http": 403,
+      "passed": true
+    },
+    {
+      "case": "读者退出",
+      "method": "DELETE",
+      "http": 200,
+      "passed": true
+    },
+    {
+      "case": "注销后原会话无效",
+      "method": "GET",
+      "http": 401,
+      "passed": true
+    },
+    {
+      "case": "测试收尾下架样例",
+      "method": "POST",
+      "http": 200,
+      "passed": true
+    }
+  ],
+  "sampleArticleId": 3,
+  "sampleCategoryId": 7
+}

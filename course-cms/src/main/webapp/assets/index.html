@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>内容工作台</title>
+  <link rel="stylesheet" href="cms.css">
+  <script src="cms.js" defer></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <a class="brand" href="./index.html"><span class="brand-icon" aria-hidden="true">▤</span>内容工作台</a>
+      <nav aria-label="工作区" id="navigation"></nav>
+      <div class="sidebar-foot">企业知识与公告</div>
+    </aside>
+    <main>
+      <header class="top"><span id="breadcrumb">工作区 / 公开内容</span><div id="account"></div></header>
+      <div class="workspace">
+        <header class="page-head"><div><h1 id="heading">公开内容</h1><p id="description"></p></div><div id="actions"></div></header>
+        <p id="notice" class="notice" role="status" hidden></p>
+        <section id="panel" aria-label="当前列表" aria-live="polite"></section>
+      </div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="ghost" type="button" id="close" aria-label="关闭">×</button></div>
+    <p class="notice error" id="dialog-error" role="alert" hidden></p>
+    <div id="dialog-content"></div>
+  </dialog>
+</body>
+</html>

@@ -1,0 +1,344 @@
+{
+  "client": "Apifox Desktop · 快捷请求后置脚本",
+  "at": "2026-11-19T16:38:22.663Z",
+  "total": 42,
+  "passed": 42,
+  "cases": [
+    {
+      "name": "健康检查",
+      "method": "GET",
+      "path": "status",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "匿名访问管理接口",
+      "method": "GET",
+      "path": "users",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    },
+    {
+      "name": "管理员登录",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "新增根分类",
+      "method": "POST",
+      "path": "categories",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "新增子分类",
+      "method": "POST",
+      "path": "categories",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "读取父子分类",
+      "method": "GET",
+      "path": "categories",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "拒绝分类环",
+      "method": "PUT",
+      "path": "categories/9",
+      "expected": 409,
+      "actual": 409,
+      "passed": true
+    },
+    {
+      "name": "注册编辑候选",
+      "method": "POST",
+      "path": "users",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "注册审核候选",
+      "method": "POST",
+      "path": "users",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "注册发布候选",
+      "method": "POST",
+      "path": "users",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "注册读者",
+      "method": "POST",
+      "path": "users",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "拒绝重复用户名",
+      "method": "POST",
+      "path": "users",
+      "expected": 409,
+      "actual": 409,
+      "passed": true
+    },
+    {
+      "name": "授予编辑权限",
+      "method": "PUT",
+      "path": "users/12/roles",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "授予审核权限",
+      "method": "PUT",
+      "path": "users/13/roles",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "授予发布权限",
+      "method": "PUT",
+      "path": "users/14/roles",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "管理员注销",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "读者登录并核对默认角色",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "拒绝读者写入",
+      "method": "POST",
+      "path": "articles",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "name": "读者注销",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "编辑登录",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "拒绝缺少 CSRF 令牌的写请求",
+      "method": "POST",
+      "path": "articles",
+      "expected": 403,
+      "actual": 403,
+      "passed": true
+    },
+    {
+      "name": "创建主稿件",
+      "method": "POST",
+      "path": "articles",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "创建对照草稿",
+      "method": "POST",
+      "path": "articles",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "拒绝陈旧版本编辑",
+      "method": "PUT",
+      "path": "articles/5",
+      "expected": 409,
+      "actual": 409,
+      "passed": true
+    },
+    {
+      "name": "提交审核",
+      "method": "POST",
+      "path": "articles/5/submit",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "编辑注销",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "审核员登录",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "待审队列检索",
+      "method": "GET",
+      "path": "articles?scope=review&author=fxed_41f2fc6",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "审核通过",
+      "method": "POST",
+      "path": "articles/5/review",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "审核员注销",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "发布员登录",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "混合状态批量发布拒绝",
+      "method": "POST",
+      "path": "articles/publish-batch",
+      "expected": 409,
+      "actual": 409,
+      "passed": true
+    },
+    {
+      "name": "批次回滚后版本不变",
+      "method": "GET",
+      "path": "articles/5",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "发布审核通过稿件",
+      "method": "POST",
+      "path": "articles/publish-batch",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "组合过滤与分页",
+      "method": "GET",
+      "path": "articles?q=41f2fc6&categoryId=10&author=fxed_41f2fc6&size=1",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "下架已发布稿件",
+      "method": "POST",
+      "path": "articles/5/offline",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "发布员注销",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "匿名无法读取下架内容",
+      "method": "GET",
+      "path": "articles/5",
+      "expected": 404,
+      "actual": 404,
+      "passed": true
+    },
+    {
+      "name": "管理员重新登录",
+      "method": "POST",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "失败批次审计可追溯",
+      "method": "GET",
+      "path": "logs?action=ARTICLE_PUBLISH_BATCH&actorId=14",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "管理员退出",
+      "method": "DELETE",
+      "path": "session",
+      "expected": 200,
+      "actual": 200,
+      "passed": true
+    },
+    {
+      "name": "退出后原会话失效",
+      "method": "GET",
+      "path": "session",
+      "expected": 401,
+      "actual": 401,
+      "passed": true
+    }
+  ]
+}
