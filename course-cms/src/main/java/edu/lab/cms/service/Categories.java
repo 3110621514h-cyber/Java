@@ -3,6 +3,8 @@ package edu.lab.cms.service;
 import static edu.lab.cms.common.CmsError.require;
 
 import edu.lab.cms.dto.CmsInput.CategoryForm;
+import edu.lab.cms.entity.Category;
+import edu.lab.cms.mapper.CategoryMapper;
 import edu.lab.cms.mapper.ContentCategoryMapper;
 import java.util.*;
 import org.springframework.stereotype.Service;
@@ -11,10 +13,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class Categories {
     private final ContentCategoryMapper mapper;
+    private final CategoryMapper categoryMapper;
     private final AuditTrail audit;
 
-    public Categories(ContentCategoryMapper mapper, AuditTrail audit) {
+    public Categories(ContentCategoryMapper mapper, CategoryMapper categoryMapper, AuditTrail audit) {
         this.mapper = mapper;
+        this.categoryMapper = categoryMapper;
         this.audit = audit;
     }
 
@@ -52,12 +56,19 @@ public class Categories {
             require(row != null, 404, "父分类不存在");
             ancestor = Row.id(row, "parentId");
         }
+        Category entity = new Category();
+        entity.setId(id);
+        entity.setParentId(form.parentId);
+        entity.setName(form.name);
+        entity.setSlug(form.slug);
+        entity.setSortOrder(form.sortOrder);
+        entity.setEnabled(form.enabled);
         if (id == null) {
-            mapper.create(form);
-            id = mapper.idOf(form.slug);
+            categoryMapper.insert(entity);
+            id = entity.getId();
             audit.record(actor, "CATEGORY_CREATE", "CATEGORY", id);
         } else {
-            mapper.update(id, form);
+            categoryMapper.updateById(entity);
             audit.record(actor, "CATEGORY_UPDATE", "CATEGORY", id);
         }
         return id;
