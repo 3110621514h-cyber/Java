@@ -131,8 +131,8 @@ const select = (label, name, choices, selected = '') => {
 
 function authForm(register) {
   dialog(register ? '注册读者账号' : '登录工作台', '<form>' +
-    input('用户名', 'username', '', 'required pattern="[A-Za-z0-9_]{3,32}" autocomplete="username"') +
-    input('密码', 'password', '', 'required type="password" minlength="10" maxlength="128" autocomplete="' + (register ? 'new-password' : 'current-password') + '"') +
+    input('用户名（3~32 位字母、数字或下划线）', 'username', '', 'required pattern="[A-Za-z0-9_]{3,32}" placeholder="例如：reader_01" title="请输入 3 至 32 位字母、数字或下划线" autocomplete="username"') +
+    input('密码（10~128 位字符）', 'password', '', 'required type="password" minlength="10" maxlength="128" placeholder="请输入至少 10 位密码" title="密码长度需为 10 至 128 位" autocomplete="' + (register ? 'new-password' : 'current-password') + '"') +
     footer(register ? '注册并登录' : '登录') + '</form>');
   bindForm(async (form) => {
     const account = Object.fromEntries(form);
