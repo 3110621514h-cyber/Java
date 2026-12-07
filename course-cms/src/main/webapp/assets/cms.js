@@ -113,9 +113,21 @@ function bindForm(action) {
 const footer = (label) => '<div class="form-buttons"><button type="button" data-cancel>取消</button><button class="primary" type="submit">' + label + '</button></div>';
 const input = (label, name, value = '', attrs = '') =>
   '<label class="control">' + label + '<input name="' + name + '" value="' + html(value) + '" ' + attrs + '></label>';
-const select = (label, name, choices, selected = '') =>
-  '<label class="control">' + label + '<select name="' + name + '">' +
-  choices.map(([id, title]) => '<option value="' + html(id) + '"' + (String(id) === String(selected ?? '') ? ' selected' : '') + '>' + html(title) + '</option>').join('') + '</select></label>';
+const select = (label, name, choices, selected = '') => {
+  const current = choices.find(([id]) => String(id) === String(selected ?? '')) || choices[0] || ['', ''];
+  const currentLabel = current[1];
+  return '<div class="control"><span>' + label + '</span><div class="dropdown" data-dropdown>' +
+    '<input type="hidden" name="' + name + '" value="' + html(current[0]) + '">' +
+    '<button type="button" class="dropdown-trigger" aria-expanded="false"><span class="dropdown-value">' + html(currentLabel) + '</span>' +
+    '<svg class="caret" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></button>' +
+    '<div class="dropdown-menu" role="listbox">' +
+    choices.map(([id, title, depth = 0]) => {
+      const active = String(id) === String(current[0]);
+      const cls = 'dropdown-option' + (depth > 0 ? ' child' : '') + (active ? ' active' : '');
+      const prefix = depth > 0 ? '<span class="branch">└</span>' : '';
+      return '<button type="button" class="' + cls + '" data-value="' + html(id) + '" data-label="' + html(title) + '">' + prefix + '<span>' + html(title) + '</span></button>';
+    }).join('') + '</div></div></div>';
+};
 
 function authForm(register) {
   dialog(register ? '注册读者账号' : '登录工作台', '<form>' +
@@ -144,8 +156,12 @@ function flatten(nodes, depth = 0) {
   return nodes.flatMap((node) => [{ ...node, depth }, ...flatten(node.children || [], depth + 1)]);
 }
 
+function categoryLabel(row) {
+  return row.depth > 0 ? '　'.repeat(row.depth - 1) + '└─ ' + row.name : row.name;
+}
+
 function categoryChoices(rows, first) {
-  return [first, ...rows.map((row) => [row.id, '　'.repeat(row.depth) + row.name])];
+  return [[first[0], first[1], 0], ...rows.map((row) => [row.id, row.name, row.depth])];
 }
 
 function pager(data) {
@@ -209,7 +225,7 @@ function renderArticles(data) {
 
 function renderCategories(rows) {
   return '<div class="card">' + table(['分类名称', '编码', '排序', '状态', '操作'], rows.map((row) => [
-    html('　'.repeat(row.depth) + row.name), html(row.slug), row.sortOrder,
+    html(categoryLabel(row)), html(row.slug), row.sortOrder,
     '<span class="tag' + (row.enabled ? '' : ' offline') + '">' + (row.enabled ? '启用' : '停用') + '</span>',
     actionGroup([command('编辑', 'category-edit', row.id), command('删除', 'category-delete', row.id, 'danger')])
   ])) + '</div>';
@@ -381,6 +397,40 @@ async function rowAction(action, row) {
     await refresh(verb + '成功。');
   });
 }
+
+function closeDropdowns(except = null) {
+  document.querySelectorAll('.dropdown.open').forEach((node) => {
+    if (node === except) return;
+    node.classList.remove('open');
+    node.querySelector('.dropdown-trigger')?.setAttribute('aria-expanded', 'false');
+  });
+}
+
+document.addEventListener('click', (event) => {
+  const trigger = event.target.closest('.dropdown-trigger');
+  if (trigger) {
+    const box = trigger.closest('.dropdown');
+    const opening = !box.classList.contains('open');
+    closeDropdowns(box);
+    box.classList.toggle('open', opening);
+    trigger.setAttribute('aria-expanded', String(opening));
+    return;
+  }
+  const option = event.target.closest('.dropdown-option');
+  if (option) {
+    const box = option.closest('.dropdown');
+    box.querySelector('input[type="hidden"]').value = option.dataset.value;
+    box.querySelector('.dropdown-value').textContent = option.dataset.label;
+    box.querySelectorAll('.dropdown-option').forEach((item) => item.classList.toggle('active', item === option));
+    closeDropdowns();
+    return;
+  }
+  if (!event.target.closest('.dropdown')) closeDropdowns();
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closeDropdowns();
+});
 
 $('close').addEventListener('click', () => $('dialog').close());
 $('panel').addEventListener('submit', (event) => {

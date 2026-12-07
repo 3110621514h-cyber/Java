@@ -7,7 +7,8 @@ param(
     [int]$DatabasePort = 13353,
     [int]$WebPort = 18093,
     [switch]$SkipBuild,
-    [switch]$Foreground
+    [switch]$Foreground,
+    [switch]$OpenBrowser
 )
 $ErrorActionPreference = 'Stop'
 if (-not $TomcatHome -or -not $MysqlHome -or (-not $SkipBuild -and -not $Maven)) {
@@ -96,7 +97,22 @@ $base = Join-Path $runtime 'tomcat'
 foreach ($dir in 'conf','logs','webapps','work','temp') {
     [IO.Directory]::CreateDirectory((Join-Path $base $dir)) | Out-Null
 }
-if (Test-Listener $WebPort) { throw "TCP $WebPort is already in use." }
+if (Test-Listener $WebPort) {
+    $listeners = Get-NetTCPConnection -LocalPort $WebPort -State Listen -ErrorAction SilentlyContinue
+    foreach ($conn in $listeners) {
+        if ($conn.OwningProcess -le 0) { continue }
+        $proc = Get-CimInstance Win32_Process -Filter "ProcessId=$($conn.OwningProcess)" -ErrorAction SilentlyContinue
+        if ($proc -and $proc.CommandLine -and $proc.CommandLine.IndexOf($base, [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            Write-Host "Stopping previous CMS Tomcat (PID $($conn.OwningProcess)) on port $WebPort..."
+            Stop-Process -Id $conn.OwningProcess -Force -ErrorAction SilentlyContinue
+        }
+    }
+    $stopDeadline = (Get-Date).AddSeconds(8)
+    while ((Test-Listener $WebPort) -and ((Get-Date) -lt $stopDeadline)) {
+        Start-Sleep -Milliseconds 250
+    }
+    if (Test-Listener $WebPort) { throw "TCP $WebPort is already in use." }
+}
 Copy-Item -Path (Join-Path $TomcatHome 'conf/*') -Destination (Join-Path $base 'conf') -Force
 $serverXml = Join-Path $base 'conf/server.xml'
 $configuration = Get-Content -LiteralPath $serverXml -Raw
@@ -106,14 +122,51 @@ Copy-Item -LiteralPath (Join-Path $project 'target/course-cms.war') -Destination
 $env:CATALINA_HOME = $TomcatHome
 $env:CATALINA_BASE = $base
 $env:CATALINA_OPTS = '-Dfile.encoding=UTF-8'
+$url = "http://127.0.0.1:$WebPort/course-cms/"
+$browserJob = $null
+if ($OpenBrowser) {
+    $browserJob = Start-Job -ArgumentList $url -ScriptBlock {
+        param([string]$Url)
+        Remove-Item Env:CMS_DB_PASSWORD, Env:CMS_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+        $deadline = [DateTime]::UtcNow.AddSeconds(90)
+        do {
+            try {
+                $status = Invoke-RestMethod -Uri ($Url + 'api/status') -NoProxy -TimeoutSec 2 -ErrorAction Stop
+                if ($status.code -eq 0) { break }
+            } catch {
+                $status = $null
+            }
+            Start-Sleep -Milliseconds 500
+        } while ([DateTime]::UtcNow -lt $deadline)
+        if ($null -eq $status -or $status.code -ne 0) {
+            Write-Warning "CMS did not become ready. Open $Url after startup."
+            return
+        }
+        $edge = @('C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe', 'C:\Program Files\Microsoft\Edge\Application\msedge.exe') |
+            Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($edge) {
+            Start-Process -FilePath $edge -ArgumentList $Url
+        } else {
+            Start-Process -FilePath $Url
+        }
+    }
+}
 if ($Foreground) {
     # IDEA's Maven runner captures the servlet container console.
     Write-Host "CMS: http://127.0.0.1:$WebPort/course-cms/"
     Write-Host "Administrator: cms_admin. Initial password is the admin field in $secrets."
-    & (Join-Path $TomcatHome 'bin/catalina.bat') run
+    try {
+        & (Join-Path $TomcatHome 'bin/catalina.bat') run
+    } finally {
+        if ($browserJob) { Remove-Job -Job $browserJob -Force }
+    }
     exit $LASTEXITCODE
 }
 Start-Process -FilePath (Join-Path $TomcatHome 'bin/catalina.bat') -ArgumentList 'run' -WindowStyle Hidden `
     -RedirectStandardOutput (Join-Path $base 'logs/stdout.log') -RedirectStandardError (Join-Path $base 'logs/stderr.log') | Out-Null
 Write-Host "CMS: http://127.0.0.1:$WebPort/course-cms/"
 Write-Host "Administrator: cms_admin. Initial password is the admin field in $secrets."
+if ($browserJob) {
+    try { Receive-Job -Job $browserJob -Wait }
+    finally { Remove-Job -Job $browserJob -Force }
+}

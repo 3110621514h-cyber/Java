@@ -5,10 +5,10 @@
         <MavenRunnerSettings>
           <option name="environmentProperties">
             <map>
-              <entry key="CMS_LOCAL_TOMCAT" value="C:/tools/apache-tomcat-9" />
-              <entry key="CMS_LOCAL_MYSQL" value="C:/tools/mysql" />
-              <entry key="CMS_LOCAL_RUNTIME" value="$PROJECT_DIR$/.runtime" />
-              <entry key="JAVA_HOME" value="C:/tools/jdk-17" />
+              <entry key="CMS_LOCAL_TOMCAT" value="E:/emp-mis-lab2-runtime-20261112/apache-tomcat-9.0.123" />
+              <entry key="CMS_LOCAL_MYSQL" value="F:/mysql" />
+              <entry key="CMS_LOCAL_RUNTIME" value="E:/course-cms-runtime-20261118" />
+              <entry key="JAVA_HOME" value="E:/learning-mobile-jdk17" />
             </map>
           </option>
           <option name="jreName" value="#JAVA_INTERNAL" />
@@ -21,7 +21,7 @@
               <option value="package" />
               <option value="org.codehaus.mojo:exec-maven-plugin:3.6.3:exec" />
               <option value="-Dexec.executable=C:/Program Files/PowerShell/7/pwsh.exe" />
-              <option value="-Dexec.args=-NoProfile -File ./scripts/Start-Local.ps1 -SkipBuild -Foreground" />
+              <option value="-Dexec.args=-NoProfile -File ./scripts/Start-Local.ps1 -SkipBuild -Foreground -OpenBrowser" />
             </list>
           </option>
           <option name="pomFileName" value="pom.xml" />

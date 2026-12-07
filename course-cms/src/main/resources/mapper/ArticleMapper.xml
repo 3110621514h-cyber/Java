@@ -1,12 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="edu.lab.cms.mapper.ArticleMapper">
-  <sql id="activeCategory">
-    WITH RECURSIVE active_category(id) AS (
+  <sql id="activeCategoryBody">
+    active_category(id) AS (
       SELECT id FROM cms_category WHERE parent_id IS NULL AND enabled=1
       UNION ALL
       SELECT c.id FROM cms_category c JOIN active_category ac ON ac.id=c.parent_id WHERE c.enabled=1
     )
+  </sql>
+  <sql id="selectedCategoryBody">
+    selected_category(id) AS (
+      SELECT id FROM cms_category WHERE id=#{query.categoryId}
+      UNION ALL
+      SELECT c.id FROM cms_category c JOIN selected_category sc ON sc.id=c.parent_id
+    )
+  </sql>
+  <sql id="activeCategory">
+    WITH RECURSIVE <include refid="activeCategoryBody"/>
+  </sql>
+  <sql id="queryCtes">
+    <choose>
+      <when test="scope == 'public' and query.categoryId != null">
+        WITH RECURSIVE <include refid="activeCategoryBody"/>, <include refid="selectedCategoryBody"/>
+      </when>
+      <when test="scope == 'public'">
+        WITH RECURSIVE <include refid="activeCategoryBody"/>
+      </when>
+      <when test="query.categoryId != null">
+        WITH RECURSIVE <include refid="selectedCategoryBody"/>
+      </when>
+    </choose>
   </sql>
   <sql id="articleColumns">
     a.id,a.category_id AS categoryId,c.name AS categoryName,a.author_id AS authorId,u.username AS author,
@@ -28,7 +51,7 @@
       <otherwise>AND 1=0</otherwise>
     </choose>
     <if test="query.status != null">AND a.status=#{query.status}</if>
-    <if test="query.categoryId != null">AND a.category_id=#{query.categoryId}</if>
+    <if test="query.categoryId != null">AND a.category_id IN (SELECT id FROM selected_category)</if>
     <if test="query.q != null and query.q.trim() != ''">
       AND a.title LIKE CONCAT('%',REPLACE(REPLACE(REPLACE(#{query.q},'!','!!'),'%','!%'),'_','!_'),'%') ESCAPE '!'
     </if>
@@ -37,11 +60,11 @@
     </if>
   </sql>
   <select id="count" resultType="long">
-    <if test="scope == 'public'"><include refid="activeCategory"/></if>
+    <include refid="queryCtes"/>
     SELECT COUNT(*) <include refid="tables"/> <include refid="criteria"/>
   </select>
   <select id="list" resultType="map">
-    <if test="scope == 'public'"><include refid="activeCategory"/></if>
+    <include refid="queryCtes"/>
     SELECT <include refid="articleColumns"/> <include refid="tables"/> <include refid="criteria"/>
     ORDER BY
     <choose>
