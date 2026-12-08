@@ -40,6 +40,7 @@ public final class CmsInput {
 
     public static class Review extends Version {
         @NotNull public Boolean approved;
+        public Boolean publishNow;
     }
 
     public static class Item extends Version {

@@ -93,7 +93,19 @@ public class Articles {
 
     @Transactional
     public void review(long actor, long id, int version, boolean approve) {
-        require(!Objects.equals(Row.id(current(id), "authorId"), actor), 403, "不能审核自己的稿件");
+        review(actor, id, version, approve, false);
+    }
+
+    @Transactional
+    public void review(long actor, long id, int version, boolean approve, boolean publishNow) {
+        Map<String, Object> row = current(id);
+        require(!Objects.equals(Row.id(row, "authorId"), actor), 403, "不能审核自己的稿件");
+        if (approve && publishNow) {
+            categories.requireActive(categories.lockedTree(), Row.id(row, "categoryId"));
+            move(actor, id, version, "PENDING", "PUBLISHED", actor, "ARTICLE_APPROVE");
+            audit.record(actor, "ARTICLE_PUBLISH", "ARTICLE", id);
+            return;
+        }
         move(actor, id, version, "PENDING", approve ? "APPROVED" : "REJECTED", actor,
                 approve ? "ARTICLE_APPROVE" : "ARTICLE_REJECT");
     }

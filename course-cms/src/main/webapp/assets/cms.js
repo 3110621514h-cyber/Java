@@ -196,7 +196,7 @@ function articleActions(row) {
     }
     if (row.status === 'DRAFT') items.push(command('送审', 'submit', row.id, 'primary'));
   }
-  if (state.view === 'review') items.push(command('通过', 'approve', row.id, 'primary'), command('退回', 'reject', row.id));
+  if (state.view === 'review') items.push(command('通过并发布', 'approve', row.id, 'primary'), command('仅通过', 'approveOnly', row.id), command('退回', 'reject', row.id));
   if (state.view === 'publish' && row.status === 'PUBLISHED') items.push(command('下架', 'offline', row.id));
   return actionGroup(items);
 }
@@ -383,12 +383,12 @@ async function rowAction(action, row) {
     }
     return;
   }
-  const verb = { delete: '删除稿件', submit: '提交审核', approve: '审核通过', reject: '退回稿件', offline: '下架文章' }[action];
+  const verb = { delete: '删除稿件', submit: '提交审核', approve: '审核通过并立即发布', approveOnly: '审核通过（待批量发布）', reject: '退回稿件', offline: '下架文章' }[action];
   confirmAction(verb, row.title, async () => {
     const path = 'articles/' + row.id;
     const data = { version: row.version };
-    if (action === 'approve' || action === 'reject') {
-      await api(path + '/review', 'POST', { ...data, approved: action === 'approve' });
+    if (action === 'approve' || action === 'approveOnly' || action === 'reject') {
+      await api(path + '/review', 'POST', { ...data, approved: action !== 'reject', publishNow: action === 'approve' });
     } else if (action === 'delete') {
       await api(path, 'DELETE', data);
     } else {

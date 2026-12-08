@@ -58,7 +58,7 @@ public class ArticleController {
     @PostMapping("/{id}/review")
     @RequiresPermission(value = "article:review", write = true)
     public Result<Void> review(@PathVariable("id") long id, @Valid @RequestBody Review form) {
-        articles.review(session.user(), id, form.version, form.approved);
+        articles.review(session.user(), id, form.version, form.approved, Boolean.TRUE.equals(form.publishNow));
         return Result.ok(null);
     }
 
