@@ -18,15 +18,21 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+/**
+ * 全局异常统一处理器：将业务异常、数据库约束冲突、入参校验失败及连接异常
+ * 统一转换为标准 Result JSON 响应，避免向前端泄露底层堆栈。
+ */
 @RestControllerAdvice
 public class DatabaseAdvice {
     private static final Logger LOG = LoggerFactory.getLogger(DatabaseAdvice.class);
 
+    /** 业务主动抛出的 CmsError（400/401/403/404/409）。 */
     @ExceptionHandler(CmsError.class)
     public ResponseEntity<Result<Void>> business(CmsError error) {
         return ResponseEntity.status(error.getStatus()).body(new Result<>(error.getStatus(), error.getMessage(), null));
     }
 
+    /** 唯一键冲突、外键引用拦截或并发冲突统一映射为 HTTP 409。 */
     @ExceptionHandler({DataIntegrityViolationException.class, ConcurrencyFailureException.class})
     @ResponseStatus(HttpStatus.CONFLICT)
     public Result<Void> conflict() {
@@ -45,6 +51,7 @@ public class DatabaseAdvice {
         return new Result<>(400, "参数格式错误：" + error.getName(), null);
     }
 
+    /** 数据库不可达或 SQL 执行异常统一映射为 HTTP 503 并记录详细错误日志。 */
     @ExceptionHandler({DataAccessException.class, CannotCreateTransactionException.class})
     @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
     public Result<Void> databaseUnavailable(RuntimeException error) {

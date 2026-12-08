@@ -9,6 +9,9 @@ import org.slf4j.MDC;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * 业务操作审计日志服务：记录关键动作、执行结果与 MDC 链路 requestId，并提供多条件分页检索。
+ */
 @Service
 public class AuditTrail {
     private final AuditMapper mapper;
@@ -17,15 +20,18 @@ public class AuditTrail {
         this.mapper = mapper;
     }
 
+    /** 记录成功类业务操作日志。 */
     public void record(Long user, String action, String type, Long id) {
         add(user, action, type, id, "SUCCESS");
     }
 
+    /** 写入自定义结果（如 SUCCESS / REJECTED）的审计记录，自动绑定当前请求 requestId。 */
     public void add(Long user, String action, String type, Long id, String outcome) {
         String request = MDC.get("requestId");
         mapper.add(user, action, type, id, outcome, request == null ? UUID.randomUUID().toString() : request);
     }
 
+    /** 按操作人、动作类型与起止日期分页查询审计日志。 */
     @Transactional(readOnly = true)
     public Map<String, Object> list(Long actor, String action, String from, String until, int page, int size) {
         return page(mapper.list(actor, action, from, until, size, offset(page, size)),

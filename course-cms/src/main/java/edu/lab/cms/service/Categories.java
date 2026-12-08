@@ -10,6 +10,10 @@ import java.util.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+/**
+ * 多级内容分类业务服务：
+ * 负责单 SQL 内存组装分类树（消除递归查库 N+1）、祖先防环校验及基于 MyBatis-Plus 的增改写入。
+ */
 @Service
 public class Categories {
     private final ContentCategoryMapper mapper;
@@ -22,6 +26,7 @@ public class Categories {
         this.audit = audit;
     }
 
+    /** 查询分类并一次遍历在内存中组装父子树形结构（避免递归查库 N+1）。 */
     public List<Map<String, Object>> tree(boolean management) {
         List<Map<String, Object>> ordered = management ? mapper.all() : mapper.visible();
         Map<Long, Map<String, Object>> rows = index(ordered);
@@ -43,6 +48,10 @@ public class Categories {
         return roots;
     }
 
+    /**
+     * 新增或更新分类：先锁表校验父分类存在且不构成环路，
+     * 再调用 CategoryMapper（BaseMapper）持久化并触发 CmsMetaObjectHandler 自动填充时间字段。
+     */
     @Transactional
     public long save(long actor, Long id, CategoryForm form) {
         Map<Long, Map<String, Object>> rows = index(mapper.locked());
@@ -74,6 +83,7 @@ public class Categories {
         return id;
     }
 
+    /** 删除分类（若存在子分类或文章引用，数据库外键约束将拒绝并返回 409）。 */
     @Transactional
     public void delete(long actor, long id) {
         require(mapper.delete(id) == 1, 404, "分类不存在");
@@ -84,6 +94,7 @@ public class Categories {
         return index(mapper.locked());
     }
 
+    /** 沿父链向上校验目标分类及其全部祖先节点均已启用。 */
     void requireActive(Map<Long, Map<String, Object>> tree, long id) {
         Long ancestor = id;
         while (ancestor != null) {

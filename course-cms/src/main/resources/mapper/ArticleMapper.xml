@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="edu.lab.cms.mapper.ArticleMapper">
+  <!-- 递归收集所有“根节点及全部祖先均启用”的有效分类，用于公开端可见性过滤 -->
   <sql id="activeCategoryBody">
     active_category(id) AS (
       SELECT id FROM cms_category WHERE parent_id IS NULL AND enabled=1
@@ -8,6 +9,7 @@
       SELECT c.id FROM cms_category c JOIN active_category ac ON ac.id=c.parent_id WHERE c.enabled=1
     )
   </sql>
+  <!-- 递归收集用户所选父分类及其全部子孙分类，实现选中父分类查出子分类文章 -->
   <sql id="selectedCategoryBody">
     selected_category(id) AS (
       SELECT id FROM cms_category WHERE id=#{query.categoryId}
@@ -36,6 +38,7 @@
     a.reviewer_id AS reviewerId,a.title,a.status,a.version,CAST(a.updated_at AS CHAR) AS updatedAt,
     CAST(a.published_at AS CHAR) AS publishedAt
   </sql>
+  <!-- 单条 JOIN 一次关联文章、分类与作者表，消除列表分页中的 N+1 查询瓶颈 -->
   <sql id="tables">
     FROM cms_article a JOIN cms_category c ON c.id=a.category_id JOIN cms_user u ON u.id=a.author_id
   </sql>
