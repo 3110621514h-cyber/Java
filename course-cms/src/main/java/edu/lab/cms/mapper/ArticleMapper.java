@@ -24,17 +24,17 @@ public interface ArticleMapper {
     int create(@Param("author") long author, @Param("form") ArticleForm form, @Param("key") Map<String, Object> key);
 
     @Update("UPDATE cms_article SET category_id=#{form.categoryId},title=#{form.title},body=#{form.body},status='DRAFT'," +
-            "reviewer_id=NULL,published_at=NULL,version=version+1,updated_at=CURRENT_TIMESTAMP(6) " +
+            "reviewer_id=NULL,published_at=NULL,version=version+1,updated_at=NOW(6) " +
             "WHERE id=#{id} AND deleted=0 AND author_id=#{actor} AND version=#{form.version} AND status IN ('DRAFT','REJECTED','OFFLINE')")
     int edit(@Param("id") long id, @Param("actor") long actor, @Param("form") ArticleForm form);
 
     @Update("UPDATE cms_article SET status=#{next},reviewer_id=COALESCE(#{reviewer},reviewer_id)," +
-            "published_at=CASE WHEN #{next}='PUBLISHED' THEN CURRENT_TIMESTAMP(6) ELSE published_at END," +
-            "version=version+1,updated_at=CURRENT_TIMESTAMP(6) WHERE id=#{id} AND deleted=0 AND status=#{previous} AND version=#{version}")
+            "published_at=CASE WHEN #{next}='PUBLISHED' THEN NOW(6) ELSE published_at END," +
+            "version=version+1,updated_at=NOW(6) WHERE id=#{id} AND deleted=0 AND status=#{previous} AND version=#{version}")
     int transition(@Param("id") long id, @Param("version") int version, @Param("previous") String previous,
                    @Param("next") String next, @Param("reviewer") Long reviewer);
 
-    @Update("UPDATE cms_article SET deleted=1,version=version+1,updated_at=CURRENT_TIMESTAMP(6) " +
+    @Update("UPDATE cms_article SET deleted=1,version=version+1,updated_at=NOW(6) " +
             "WHERE id=#{id} AND author_id=#{actor} AND deleted=0 AND version=#{version} AND status IN ('DRAFT','REJECTED','OFFLINE')")
     int delete(@Param("id") long id, @Param("actor") long actor, @Param("version") int version);
 }

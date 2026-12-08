@@ -28,7 +28,7 @@ public interface ContentCategoryMapper {
     int create(CategoryForm form);
 
     @Update("UPDATE cms_category SET parent_id=#{form.parentId},name=#{form.name},slug=#{form.slug}," +
-            "sort_order=#{form.sortOrder},enabled=#{form.enabled},updated_at=CURRENT_TIMESTAMP(6) WHERE id=#{id}")
+            "sort_order=#{form.sortOrder},enabled=#{form.enabled},updated_at=NOW(6) WHERE id=#{id}")
     int update(@Param("id") long id, @Param("form") CategoryForm form);
 
     @Delete("DELETE FROM cms_category WHERE id=#{id}")
